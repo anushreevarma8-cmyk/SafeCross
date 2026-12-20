@@ -1,0 +1,8 @@
+paho-mqtt>=2.0
+numpy
+opencv-python-headless
+xgboost
+ultralytics        # YOLOv8 (optional; falls back to background subtraction)
+easyocr            # ANPR OCR (or: pytesseract + apt install tesseract-ocr)
+tensorflow         # only needed on the training machine / if you deploy the LSTM
+picamera2          # Raspberry Pi camera (install via apt on Raspberry Pi OS)
