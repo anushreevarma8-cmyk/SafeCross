@@ -379,7 +379,14 @@ These metrics provide a framework for comparing adaptive pedestrian crossing man
 
 ### 6.5 Current Development Status
 
-SafeCross is currently at the conceptual design stage, with a defined system architecture, proposed hardware configuration, machine learning pipeline and implementation methodology.
+SafeCross currently includes a defined system architecture, proposed circuit and wiring design, ESP32 firmware, Raspberry Pi-based software modules, supporting research documentation and a browser-based animated concept demonstration.
+
+The software architecture incorporates traffic perception, predictive machine learning, adaptive signal scheduling, pedestrian request management and proposed enforcement mechanisms.
+
+The current implementation provides a foundation for prototype development and controlled simulation. Integrated hardware testing, quantitative performance evaluation and real-world deployment validation remain necessary.
+
+The animated demonstration illustrates the intended operational behaviour of the system and does not represent experimentally measured performance.
+
 
 The expected outcomes and testing scenarios represent design objectives rather than experimentally measured results.
 
@@ -412,14 +419,78 @@ The proposed system incorporates the following design considerations:
 
 Public-road deployment would require extensive engineering validation, safety certification and approval from the relevant authorities.
 
-## 7. Project Documentation and Pitch
+## 7. Project Documentation, Source Code and Demonstration
 
-The SafeCross project presentation outlines the problem statement, proposed solution, operational workflow, machine learning architecture, hardware configuration, environmental adaptability and implementation roadmap.
+### 7.1 Project Presentation
 
-**Project Repository:**  
-https://github.com/anushreevarma8-cmyk/SafeCross
+The project presentation provides a comprehensive overview of the problem statement, proposed solution, operational workflow, machine learning architecture, hardware configuration, environmental adaptability and implementation roadmap.
 
-**Project Presentation:** [View SafeCross Pitch Deck](./PDF_RoadSafetyHack.pdf)
+[View SafeCross Project Presentation](./PDF_RoadSafetyHack.pdf)
+
+### 7.2 Interactive Project Demonstration
+
+A two-minute animated concept demonstration illustrating the proposed operation of SafeCross under heterogeneous Indian traffic conditions.
+
+The demonstration covers:
+
+- Challenges associated with conventional pedestrian crossings.
+- Real-time traffic sensing through interconnected roadside pods.
+- Intelligent pedestrian request management.
+- Predictive traffic intelligence and adaptive signal scheduling.
+- Coordinated vehicle and pedestrian signal transitions.
+- Pedestrian crossing clearance verification.
+- Proposed ANPR and FASTag-based enforcement.
+- Hardware architecture and deployment roadmap.
+
+[Launch SafeCross Interactive Demonstration](https://anushreevarma8-cmyk.github.io/SafeCross/SafeCross_Interactive_Demo.html)
+
+### 7.3 Circuit and Wiring Diagram
+
+The proposed circuit architecture integrates dual ESP32 sensing pods, Raspberry Pi-based edge intelligence, ultrasonic sensors, pedestrian request buttons, accessibility buzzers, signal indicators, LCD displays and a solar-powered energy management subsystem.
+
+![SafeCross Circuit and Wiring Diagram](./SafeCross_Circuit_Diagram.jpeg)
+
+*Proposed hardware architecture and electrical interconnections of the SafeCross system.*
+
+### 7.4 Source Code and Firmware
+
+The SafeCross source code is organised into ESP32-based firmware and Raspberry Pi-based traffic intelligence software.
+
+The software architecture includes modules for:
+
+- Embedded sensing and hardware control.
+- Inter-pod communication.
+- Traffic perception and vehicle detection.
+- Machine learning-based traffic prediction.
+- Adaptive signal scheduling.
+- Pedestrian request management.
+- Automatic Number Plate Recognition.
+- Proposed FASTag enforcement integration.
+- Sensing pod simulation.
+- Machine learning model training.
+
+[Access Complete Source Code](./Source_Code/)
+
+[ESP32 Firmware](./Source_Code/esp32_pod/)
+
+[Raspberry Pi Software](./Source_Code/pi/)
+
+[Software Dependencies](./Source_Code/pi/requirements.txt)
+
+### 7.5 Research and Supporting Literature
+
+The research directory contains research papers and technical reference materials supporting the design and development of SafeCross.
+
+The supporting literature focuses on pedestrian safety, intelligent zebra crossing systems, smart traffic management and existing approaches to pedestrian protection.
+
+[Access Research and Supporting Literature](./Research/)
+
+### 7.6 Project Repository
+
+The complete project documentation, source code, firmware, circuit design, research materials and interactive demonstration are accessible through the public GitHub repository.
+
+[SafeCross GitHub Repository](https://github.com/anushreevarma8-cmyk/SafeCross)
+
 
 ## 8. Team
 
