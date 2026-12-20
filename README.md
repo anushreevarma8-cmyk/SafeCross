@@ -425,7 +425,7 @@ Public-road deployment would require extensive engineering validation, safety ce
 
 The project presentation provides a comprehensive overview of the problem statement, proposed solution, operational workflow, machine learning architecture, hardware configuration, environmental adaptability and implementation roadmap.
 
-[View SafeCross Project Presentation](./PDF_RoadSafetyHack.pdf)
+[View SafeCross Project Presentation](./SafeCross_Presentation_pdf.pdf)
 
 ### 7.2 Interactive Project Demonstration
 
