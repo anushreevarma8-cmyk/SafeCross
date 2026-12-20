@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SafeCross: 2-minute simulation</title>
+<meta name="claude:search" content="Animated two-minute simulation of SafeCross, an AI-powered smart crosswalk pod. A night-time Indian road shows unsafe crossings, then solar sensing pods, pedestrian requests, AI scheduling, signal interruption, ANPR and FASTag enforcement, hardware architecture, impact statistics and a rollout roadmap. Cinematic dark pitch video with play, pause and timeline controls.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#0b0b0c;--fg:#f4f4f5;--or:#ff5a00;--ye:#ffc400;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0b0c;--fg:#f4f4f5}}
+:root[data-theme="dark"]{--bg:#0b0b0c;--fg:#f4f4f5}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:Poppins,"Segoe UI",system-ui,sans-serif}
+main{max-width:1280px;margin:0 auto;padding:12px}
+.stage{aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
+canvas{width:100%;height:100%;display:block}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+button{background:#17171a;color:var(--fg);border:1px solid #3a3a40;border-radius:8px;padding:8px 14px;font:600 13px Poppins,system-ui,sans-serif;cursor:pointer}
+button:hover,button:focus-visible{border-color:var(--or);outline:none}
+#pp{background:var(--or);border-color:var(--or);color:#fff;min-width:80px}
+#sc{flex:1;min-width:140px;accent-color:var(--or)}
+#tl{font-size:13px;color:#b4b4bb;min-width:92px}
+.hint{font-size:12px;color:#8d8d95;margin:10px 2px}
+</style></head><body><main>
+<div class="stage"><canvas id="c" width="1280" height="720"></canvas></div>
+<div class="bar"><button id="pp">Pause</button><button id="rs">Restart</button><input id="sc" type="range" min="0" max="1200" value="0" aria-label="Timeline"><span id="tl">0:00 / 2:00</span><button data-j="0">Problem</button><button data-j="20">Solution</button><button data-j="90">Impact</button><button id="snd">Sound: off</button><button id="fs">Fullscreen</button></div>
+<p class="hint">Click anywhere (or the Sound button) to turn on the soundtrack. It is generated live, so keep this tab’s audio on when recording. Space plays or pauses. Use Fullscreen and a screen recorder to capture your submission video. Impact figures come from MoRTH data cited in your deck; the licence plate is fictional.</p>
+</main>
+<script>
+const $=i=>document.getElementById(i),C=$('c'),X=C.getContext('2d'),W=1280,H=720,D=120,OR='#ff5a00',YE='#ffc400',GR='#2ee66b',RD='#ff3b30',F='Poppins,"Segoe UI",system-ui,sans-serif',pp=$('pp'),sc=$('sc'),tl=$('tl');
+let t=0,play=true,sp=1,lt=0,dk=.5;
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),sm=u=>u*u*(3-2*u),lp=(a,b,u)=>a+(b-a)*u,win=(a,b,f=.5)=>cl(Math.min((t-a)/f,(b-t)/f),0,1);
+function kf(a,x,k=1){if(x<=a[0][0])return a[0][k];for(let i=1;i<a.length;i++){const q=a[i];if(x<=q[0]){const p=a[i-1],e=q[q.length-1];let u=(x-p[0])/(q[0]-p[0]);if(e==='o')u=1-(1-u)*(1-u);else if(e==='i')u*=u;return p[k]+(q[k]-p[k])*u}}return a[a.length-1][k]}
+const tx=(s,x,y,z,c,w=600,al='left',a=1)=>{X.globalAlpha=a;X.fillStyle=c;X.font=`${w} ${z}px ${F}`;X.textAlign=al;X.fillText(s,x,y);X.globalAlpha=1},
+rr=(x,y,w,h,r)=>{X.beginPath();X.roundRect(x,y,w,h,r)},
+card=(x,y,w,h,a=1,c=OR)=>{X.globalAlpha=a;X.fillStyle='#101114';rr(x,y,w,h,16);X.fill();X.strokeStyle=c;X.lineWidth=1.5;X.stroke();X.globalAlpha=1};
+function wrap(s,x,y,w,lh){let l='';for(const wd of s.split(' ')){const m=l+wd+' ';if(X.measureText(m).width>w&&l){X.fillText(l,x,y);y+=lh;l=wd+' '}else l=m}X.fillText(l,x,y)}
+/* vehicles */
+const V=[],YA=278,YB=362,YM=320,TY={car:[70,30],auto:[46,28],bike:[34,14]},col=['#d9dde3','#3d6bff','#c9ccd1','#ff8a00','#e04a3f','#7fb7ff','#f2f2f2'];
+function mk(y,d,k,i,ty){const o={y,d,k,ty:ty||['car','car','auto','car','bike','car'][i%6],c:col[(i*3)%7],x:-999,s:0};V.push(o);return o}
+function strm(d,ts,s){ts.forEach((te,i)=>{const x0=d>0?-120:1400;mk(d>0?YA:YB,d,[[te,x0],[te+1520/s,x0+d*1520]],i+(d<0?2:0))})}
+const g=(a,n,s)=>Array.from({length:n},(_,i)=>+(a+i*s).toFixed(2));
+strm(1,[-6,-3.9,-1.8,.1,4.6,6.9,8.6,10.2,11.6,12.9,14.1,15.3,16.4,17.5,18.6,...g(20.8,11,2.2),...g(72.6,22,2.2)],172);
+strm(-1,[-5,-2.8,-.7,1.4,3.5,5.5,10,11.3,12.5,13.6,14.7,15.8,16.8,17.8,18.8,...g(20.9,11,2.2),...g(73.2,22,2.2)],168);
+mk(YA,1,[[2.1,-120],[2.1+1520/190,1400]],0,'car');mk(YB,-1,[[8.26,1400],[8.26+1520/190,-120]],1,'car');
+function stp(d,k,tb,v=150){const sx=d>0?550-90*k:730+90*k,xb=sx-d*v*1.5,tg=(d>0?70.3:70.4)+.8*k;mk(d>0?YA:YB,d,[[tb-6,xb-d*v*6],[tb,xb],[tb+3,sx,'o'],[tg,sx],[tg+4,sx+d*900,'i']],k+1,'car')}
+[0,1,2].forEach(k=>{stp(1,k,49.8+.9*k);stp(-1,k,50.1+.9*k)});
+const VIO=mk(YM,1,[[50.8,-110],[56.3,1540]],4,'bike');VIO.vio=1;VIO.c='#ff9d00';
+V.forEach(v=>{if(v.ty=='auto')v.c='#e8c200'});
+/* pedestrians */
+const P=[{ty:'a',c:'#ffd166',k:[[0,610,200],[3.8,610,203],[5,612,244],[5.7,612,244],[6.4,610,203],[20,610,203]]},
+{ty:'c',c:'#ff8fb1',k:[[0,594,205],[20,594,205]]},
+{ty:'e',c:'#cfd8dc',k:[[0,700,520],[10.5,700,432],[11.3,698,398],[12.4,698,398],[13.2,700,432],[20,700,432]]},
+{ty:'a',c:'#ffd166',k:[[33,500,168],[35.5,615,207],[54.5,615,207],[66,615,437],[68,590,480],[72,500,520]]},
+{ty:'c',c:'#ff8fb1',k:[[33.2,490,170],[35.7,632,209],[54.6,632,209],[66.2,632,439],[68.2,610,482],[72,520,522]]},
+{ty:'w',c:'#7fd0ff',k:[[38,800,540],[43,662,436],[54.5,662,436],[66,662,205],[68,700,170],[74,800,150]]}];
+/* signals */
+const vs=()=>t<24.6?'N':t>=49.5&&t<52?'A':t>=52&&t<70.2?'R':'G',ps=()=>t<24.6?'N':t>=54&&t<64.5?'C':t>=64.5&&t<66.5?'F':'W';
+function lcd(){if(t<35.5)return['READY',GR];if(t<54.4)return['WAIT '+Math.ceil(54.4-t)+'s',YE];if(t<64.5)return['CROSS '+Math.ceil(64.5-t)+'s',GR];if(t<70)return['CLEARING',YE];return['READY',GR]}
+/* copy */
+const CAP=[[0,6,'THE PROBLEM','Crosswalks don’t protect anyone','Night, fog and faded zebra markings make them nearly invisible.'],[6,12,'THE PROBLEM','Drivers rarely stop','Pedestrians gamble with every step they take.'],[12,17,'THE PROBLEM','No safe gap ever comes','Heterogeneous traffic and congestion leave no window to cross.'],[17,20,'THE PROBLEM','No fines. No change.','Nobody is penalised, so behaviour never improves.'],
+[20,25,'THE SOLUTION','The SafeCross Pod','A low-cost, solar-powered AI crosswalk that detects, alerts and enforces.'],[25,35,'1 · INTELLIGENT SENSING','Twin pods read the road','Each pod faces oncoming traffic, measures density, speed and arrivals, and talks to its twin.'],[35,44,'2 · PEDESTRIAN REQUEST','One press, one request','Repeat presses are ignored, requests are queued, accessibility is supported.'],[44,50,'3 · AI TRAFFIC INTELLIGENCE','Predict. Schedule. Guarantee.','YOLO + OpenCV perceive, XGBoost + LSTM forecast, the optimiser picks the window.'],[50,58,'4 · INTERRUPT AND ENFORCE','Amber, then red','A red-light runner is caught by ANPR and penalised through FASTag.'],[58,66,'PEDESTRIANS CROSS','Green for people','Countdown on the pod. Wait time is capped, so nobody waits forever.'],[66,76,'5 · VERIFY','Clear? Release traffic.','Sensors confirm the crosswalk is empty, then monitoring resumes.'],[76,90,'UNDER THE HOOD','Edge AI on a ₹5,650 prototype','2× ESP32 pods, HC-SR04, camera, Raspberry Pi 3B+, LCD and LEDs.'],
+[90,97,'SAFETY IMPACT','The scale of the problem','Pedestrian safety is still a national emergency.'],[97,105,'SAFETY IMPACT','What SafeCross delivers','Safer, cheaper, smarter and self-powered.'],[105,110,'BUILT FOR INDIAN ROADS','Designed for extreme weather','Fog, heavy rain, night, heat and dust.'],[110,117,'WHAT HAPPENS NEXT','Prototype, Pilot, Scale','From a model crossing to a city-wide network.'],[117,121,'SAFECROSS','Every crossing should be safe.','Intelligent. Predictive. Responsive.']];
+const TS=[[1.5,8.5,'~1 in 5 road deaths in India are pedestrians',RD],[7,15,'Low visibility: fog, heavy rain, night',YE],[12,20,'No fines · drivers rarely stop',RD],[15,19.5,'37,681 pedestrians killed in 2025 (MoRTH)',RD],
+[35.8,41,'Request #1 registered',YE],[37.4,40,'Repeat press ignored (duplicate)','#9a9aa2'],[38.6,41.5,'Repeat press ignored (duplicate)','#9a9aa2'],[44,49,'Request #2 queued · accessibility',YE],[46.5,51,'Max-wait limit 45 s guaranteed','#7fd0ff'],[52.9,56.5,'ANPR: plate TS09 EX 4821 captured',OR],[55,59.5,'Red-light violation logged, challan raised',RD],[57.5,62,'FASTag penalty auto-deducted ✓',GR]];
+const BEN=[['🛡','Safer crossings','Reduces pedestrian risk, especially for vulnerable users.'],['☀','Energy independent','Solar-powered, off-grid operation.'],['₹','Lower-cost deployment','A fraction of the cost of a full signalised junction.'],['🚗','Smoother traffic','Activates only when needed.'],['📊','Actionable city data','Black-spot mapping, peak-hour insights, violation analytics.'],['⚖','Sustainable enforcement','Authorised fines can fund maintenance and deter violations.']];
+const WX=[['☁','Fog and smoke','High-visibility amber strobes; radar supports detection.'],['🌧','Heavy rain','Weather-aware brightness and wet-road risk alerts.'],['🌙','Night','Pedestrian-zone lighting and reflective road markers.'],['☀','Heat and dust','Sealed IP-rated enclosure and sensor fusion.']];
+const PH=[['Phase 1','Prototype','Pod with sensing, LEDs, timer and solar on a model crossing.'],['Phase 2','Pilot','Install at schools, hospitals and black spots with the local authority.'],['Phase 3','Scale','City-wide network, central dashboard, challan integration.']];
+const HW=[['2 × ESP32','Sensing pods'],['HC-SR04','Vehicle detection'],['Push buttons','Pedestrian requests'],['Raspberry Pi 3B+','Edge AI processing'],['Camera module','Classification'],['LCD + LEDs','Signals, wait time and status']];
+/* scene */
+function lamp(x,y){const r=X.createRadialGradient(x,y,2,x,y,120);r.addColorStop(0,'rgba(255,200,120,.38)');r.addColorStop(1,'rgba(255,200,120,0)');X.fillStyle=r;X.fillRect(x-120,y-120,240,240)}
+function veh(v){const x=kf(v.k,t);v.x=x;v.s=(kf(v.k,t+.1)-x)*v.d*10;if(x<-90||x>1370)return;const s0=(x-kf(v.k,t-.1))*v.d*10,[w,h]=TY[v.ty];
+X.save();X.translate(x,v.y);if(v.d<0)X.scale(-1,1);X.fillStyle='#0006';rr(-w/2+2,-h/2+4,w,h,6);X.fill();X.fillStyle=v.c;rr(-w/2,-h/2,w,h,v.ty=='bike'?6:7);X.fill();X.fillStyle='#10131a';
+if(v.ty=='car'){rr(-w/2+34,-h/2+3,16,h-6,3);X.fill();rr(-w/2+10,-h/2+3,18,h-6,3);X.fill()}else if(v.ty=='auto'){rr(-w/2+6,-h/2+3,22,h-6,3);X.fill()}else{X.beginPath();X.arc(2,0,5,0,7);X.fill()}
+X.fillStyle=(v.s<s0-3||v.s<4)?'#ff2a1f':'#8a1d18';X.fillRect(-w/2,-h/2+2,3,5);X.fillRect(-w/2,h/2-7,3,5);X.restore()}
+function hl(v){if(v.x<-60||v.x>1340)return;const w=TY[v.ty][0],f=v.x+v.d*w/2,e=f+v.d*(v.ty=='bike'?90:140),q=X.createLinearGradient(f,0,e,0),hw=v.ty=='bike'?16:34;q.addColorStop(0,`rgba(255,238,180,${Math.min(.55,dk*1.2+.1)})`);q.addColorStop(1,'rgba(255,238,180,0)');X.fillStyle=q;X.beginPath();X.moveTo(f,v.y-6);X.lineTo(e,v.y-hw);X.lineTo(e,v.y+hw);X.lineTo(f,v.y+6);X.fill()}
+function pod(x,y,dn){const s=sm(cl((t-23)/1.6,0,1));if(s<=0)return;const L=lcd(),c={G:GR,A:YE,R:RD,N:GR}[vs()];
+if(t>=49.5&&t<66.5&&Math.floor(t*6)%2){const r=X.createRadialGradient(x,y,4,x,y,70);r.addColorStop(0,'rgba(255,190,0,.6)');r.addColorStop(1,'rgba(255,190,0,0)');X.fillStyle=r;X.fillRect(x-70,y-70,140,140)}
+X.save();X.translate(x,y);X.scale(s,s);X.fillStyle='#0007';X.beginPath();X.ellipse(0,28,20,6,0,0,7);X.fill();X.fillStyle='#2a5bd7';rr(-21,-36,42,9,2);X.fill();X.strokeStyle='#7fa6ff';X.lineWidth=1;X.beginPath();for(let i=-14;i<=14;i+=7){X.moveTo(i,-36);X.lineTo(i,-27)}X.stroke();
+X.fillStyle=OR;rr(-13,-25,26,52,7);X.fill();X.fillStyle='#0c0d10';rr(-9,-21,18,20,4);X.fill();const q=X.createRadialGradient(dn*3,-11,1,dn*3,-11,6);q.addColorStop(0,'#bfe9ff');q.addColorStop(1,'#1a5f9a');X.fillStyle=q;X.beginPath();X.arc(dn*3,-11,5.5,0,7);X.fill();
+X.fillStyle=c;rr(-9,3,18,5,2);X.fill();X.fillStyle='#fff';X.beginPath();X.arc(0,17,4.5,0,7);X.fill();X.fillStyle='#000d';rr(-32,-62,64,17,5);X.fill();tx(L[0],0,-50,11,L[1],800,'center');X.restore()}
+function ped(p){const a=p.k,l=a.length-1;if(t<a[0][0]||t>a[l][0])return;const x=kf(a,t,1),y=kf(a,t,2),dx=kf(a,t+.2,1)-x,dy=kf(a,t+.2,2)-y,mv=Math.hypot(dx,dy)>.3,s=p.ty=='c'?.7:1,sw=mv?Math.sin(t*9)*1.2:0;
+X.save();X.translate(x,y);X.rotate(mv?Math.atan2(dy,dx):Math.PI/2);X.scale(s,s);X.fillStyle='#0005';X.beginPath();X.ellipse(1,2,6,10,0,0,7);X.fill();
+if(p.ty=='w'){X.fillStyle='#2b2f36';rr(-9,-8,18,16,4);X.fill();X.fillStyle='#111';rr(-6,-12,12,3,1);X.fill();rr(-6,9,12,3,1);X.fill()}
+X.fillStyle=p.c;X.beginPath();X.ellipse(0,sw,5,10,0,0,7);X.fill();X.fillStyle='#f1d6b8';X.beginPath();X.arc(1,0,5,0,7);X.fill();
+if(p.ty=='e'){X.strokeStyle='#e6e6e6';X.lineWidth=2;X.beginPath();X.moveTo(8,8);X.lineTo(14,8);X.stroke()}X.restore()}
+function scene(){
+X.fillStyle='#17181b';X.fillRect(0,48,W,512);X.fillStyle='#0f1013';X.fillRect(0,48,W,82);
+for(let i=0;i<30;i++){X.fillStyle=(i*7)%5>1?'rgba(255,207,122,.35)':'#1b1c21';X.fillRect(20+i*43,62+((i*13)%3)*22,18,12)}
+X.fillStyle='#23242a';X.fillRect(0,130,W,105);X.fillRect(0,405,W,155);X.fillStyle='#1c1d21';X.fillRect(0,235,W,170);X.fillStyle='#3a3b42';X.fillRect(0,233,W,3);X.fillRect(0,404,W,3);
+X.strokeStyle='rgba(216,182,64,.65)';X.lineWidth=2;X.setLineDash([26,18]);X.beginPath();X.moveTo(0,320);X.lineTo(W,320);X.stroke();X.setLineDash([]);
+X.fillStyle=`rgba(240,240,240,${t>=24.6?.95:.28})`;for(let y=241;y<400;y+=19)X.fillRect(605,y,70,11);
+if(ps()=='C'){X.fillStyle='rgba(46,230,107,.2)';X.fillRect(598,236,84,168)}
+const v0=vs();if(v0!='N'){const c={G:GR,A:YE,R:RD}[v0];X.fillStyle=c;X.shadowColor=c;X.shadowBlur=14;X.fillRect(583,237,5,81);X.fillRect(692,322,5,81);X.shadowBlur=0}
+V.forEach(veh);
+X.fillStyle=`rgba(3,5,12,${dk})`;X.fillRect(0,48,W,512);
+X.globalCompositeOperation='lighter';[150,420,860,1130].forEach(x=>lamp(x,222));[280,990,1180].forEach(x=>lamp(x,430));V.forEach(hl);X.globalCompositeOperation='source-over';
+if(t<24){X.strokeStyle='rgba(180,200,230,.22)';X.lineWidth=1;X.beginPath();for(let i=0;i<70;i++){const x=(i*97+t*260)%1300,y=48+((i*53+t*700)%512);X.moveTo(x,y);X.lineTo(x-5,y+16)}X.stroke()}
+const fg=t<20?.3:cl(.3-(t-20)*.05,0,.3);if(fg>0){X.fillStyle=`rgba(170,180,195,${fg})`;X.fillRect(0,48,W,512);for(let i=0;i<5;i++){const x=((i*330+t*22)%1700)-200,q=X.createRadialGradient(x,200+i*60,10,x,200+i*60,260);q.addColorStop(0,`rgba(200,210,225,${fg*1.1})`);q.addColorStop(1,'rgba(200,210,225,0)');X.fillStyle=q;X.fillRect(x-260,0,520,560)}}
+if(t>=24.6){const fl=t>=49.5&&t<67;for(let y=240;y<=400;y+=16)for(const x of[598,682]){X.fillStyle=fl?(Math.floor(t*6)%2?YE:'#553300'):'rgba(255,90,0,.7)';X.beginPath();X.arc(x,y,2.5,0,7);X.fill()}
+[[581,206,0],[685,408,1]].forEach(([x,y])=>{X.fillStyle='#08090b';rr(x,y,14,24,4);X.fill();const p=ps();X.fillStyle=p=='W'?RD:'#3a1512';X.beginPath();X.arc(x+7,y+7,3.5,0,7);X.fill();X.fillStyle=(p=='C'||(p=='F'&&Math.floor(t*4)%2))?GR:'#12331e';X.beginPath();X.arc(x+7,y+17,3.5,0,7);X.fill()})}
+const sa=Math.max(win(25,49.5,.8),win(70.5,79,.6));
+if(sa>0){const zn=d=>V.filter(v=>v.d==d&&v.y!=YM&&(d>0?v.x>120&&v.x<570:v.x>710&&v.x<1160)).length;
+[[560,188,2.8,120,237,450,83,'POD A',1],[720,452,-.34,710,320,450,83,'POD B',-1]].forEach(([px,py,an,zx,zy,zw,zh,nm,d])=>{X.fillStyle=`rgba(255,110,20,${.1*sa})`;X.fillRect(zx,zy,zw,zh);X.strokeStyle=`rgba(255,110,20,${.6*sa})`;X.lineWidth=1.5;X.setLineDash([8,6]);X.strokeRect(zx,zy,zw,zh);X.setLineDash([]);
+for(let i=0;i<3;i++){const r=(t*90+i*170)%520;X.strokeStyle=`rgba(255,120,30,${(1-r/520)*.55*sa})`;X.lineWidth=2;X.beginPath();X.arc(px,py,r,an-.4,an+.4);X.stroke()}
+tx(`${nm} · facing traffic · density ${zn(d)}`,zx+zw/2,d>0?zy-8:zy+zh+16,12,OR,800,'center',sa)});
+X.strokeStyle=`rgba(255,196,0,${.55*sa})`;X.lineWidth=1.5;X.setLineDash([6,8]);X.lineDashOffset=-t*30;X.beginPath();X.moveTo(560,188);X.lineTo(720,452);X.stroke();X.setLineDash([]);
+const u=(t*.6)%1;X.fillStyle=YE;X.globalAlpha=sa;[u,1-u].forEach(f=>{X.beginPath();X.arc(lp(560,720,f),lp(188,452,f),4,0,7);X.fill()});X.globalAlpha=1;
+V.forEach(v=>{if(v.y!=YM&&((v.d>0&&v.x>120&&v.x<570)||(v.d<0&&v.x>710&&v.x<1160))&&Math.abs(v.s)>25){const[w,h]=TY[v.ty];X.strokeStyle=`rgba(255,110,20,${sa})`;X.lineWidth=1.5;X.strokeRect(v.x-w/2-4,v.y-h/2-5,w+8,h+10);tx(`${v.ty} ${Math.round(Math.abs(v.s)*.25)} km/h`,v.x,v.y-h/2-9,11,OR,600,'center',sa)}})}
+pod(560,188,-1);pod(720,452,1);
+[[36,560,205],[37.6,560,205],[38.8,560,205],[44,720,469]].forEach(([e,x,y])=>{const u=(t-e)/.9;if(u>0&&u<1){X.strokeStyle=`rgba(255,196,0,${1-u})`;X.lineWidth=2;X.beginPath();X.arc(x,y,5+24*u,0,7);X.stroke()}});
+if(t>=52.9&&t<54.4){const a=win(52.9,54.4,.2);X.strokeStyle=`rgba(255,90,0,${a})`;X.lineWidth=1.5;X.beginPath();X.moveTo(560,188);X.lineTo(VIO.x,320);X.stroke();X.strokeStyle=`rgba(255,59,48,${a})`;X.strokeRect(VIO.x-24,305,48,30);X.fillStyle=`rgba(255,255,255,${a})`;rr(VIO.x-34,338,68,16,3);X.fill();tx('TS09 EX 4821',VIO.x,350,10,'#000',800,'center',a)}
+if(t>=66.5&&t<69.5){const y=lp(240,400,(t-66.5)/3);X.fillStyle=GR;X.shadowColor=GR;X.shadowBlur=14;X.fillRect(592,y,96,3);X.shadowBlur=0;tx('SCANNING CROSSWALK…',640,228,12,GR,800,'center')}
+if(t>=69&&t<70.8){const a=win(69,70.8,.3);X.fillStyle=`rgba(0,0,0,${.7*a})`;rr(540,300,200,40,10);X.fill();tx('CROSSING CLEAR ✓',640,326,16,GR,800,'center',a)}
+P.forEach(ped);
+[[5.6,7.4,612,222,244],[11.8,13.6,698,424,398]].forEach(n=>{const a=win(n[0],n[1],.2);if(a>0){X.globalAlpha=a;X.strokeStyle=RD;X.lineWidth=2;X.beginPath();X.arc(n[2],n[4],14+((t*30)%16),0,7);X.stroke();X.globalAlpha=1;tx('NEAR MISS',n[2],n[3],16,RD,800,'center',a)}});
+if(t>=53&&t<53.3){X.fillStyle=`rgba(255,255,255,${.55*(1-(t-53)/.3)})`;X.fillRect(0,48,W,512)}}
+/* overlays */
+function toasts(){let n=0;TS.forEach(s=>{const a=win(s[0],s[1],.4);if(a<=0)return;X.font=`600 13px ${F}`;const w=X.measureText(s[2]).width+34,y=62+n*32;X.globalAlpha=a;X.fillStyle='#050506e6';rr(24,y,w,26,13);X.fill();X.strokeStyle=s[3];X.lineWidth=1.5;X.stroke();X.fillStyle=s[3];X.beginPath();X.arc(40,y+13,4,0,7);X.fill();tx(s[2],52,y+18,13,'#fff',600);X.globalAlpha=1;n++})}
+function dec(){const A=win(40,52,.5);if(A<=0)return;X.globalAlpha=A;X.fillStyle='#08090bf2';rr(890,60,360,168,14);X.fill();X.strokeStyle=OR;X.lineWidth=1.5;X.stroke();tx('INTELLIGENCE ENGINE',908,86,12,OR,800);
+for(let i=0;i<14;i++){const u=cl((t-40.3-i*.12)/.3,0,1),w=i>=8&&i<=10,h=(w?10:16+44*Math.abs(Math.sin(i*.7+.5)))*u;X.fillStyle=w?GR:'#6b6c75';X.fillRect(908+i*24,170-h,16,h)}
+X.fillStyle=GR;X.fillRect(1100,174,64,2);tx('Forecast: traffic density, next 24 s',908,192,11,'#a8a8b0',400);tx(t<50?`Feasible window in ${Math.max(0,Math.ceil(54.4-t))} s · queue 2`:'Window locked: interrupt traffic',908,214,13,GR,600);X.globalAlpha=1}
+function arch(){const A=win(76,90,.6);if(A<=0)return;X.fillStyle=`rgba(6,6,8,${.82*A})`;X.fillRect(0,48,W,512);card(70,64,1140,486,A);
+tx('SYSTEM ARCHITECTURE',110,104,22,'#fff',800,'left',A);tx('HARDWARE',690,104,22,'#fff',800,'left',A);X.fillStyle='#2a2b30';X.globalAlpha=A;X.fillRect(640,120,1,410);X.globalAlpha=1;
+const bx=(x,y,w,h,l1,l2,f)=>{X.globalAlpha=A;X.fillStyle=f||'#16171b';rr(x,y,w,h,14);X.fill();X.strokeStyle=f?'#ffd0a8':'#4a4b52';X.lineWidth=1.5;X.stroke();tx(l1,x+w/2,y+h/2-2,17,'#fff',800,'center',A);tx(l2,x+w/2,y+h/2+16,11,f?'#ffe7d6':'#a8a8b0',400,'center',A)};
+[[250,206,250,260],[500,206,500,260],[250,330,250,380],[500,330,500,380],[250,436,250,470],[500,436,500,470]].forEach((l,i)=>{X.strokeStyle='#4a4b52';X.globalAlpha=A;X.lineWidth=2;X.beginPath();X.moveTo(l[0],l[1]);X.lineTo(l[2],l[3]);X.stroke();const u=(t*.7+i*.25)%1;X.fillStyle=YE;X.beginPath();X.arc(lp(l[0],l[2],u),lp(l[1],l[3],u),4,0,7);X.fill();X.globalAlpha=1});
+bx(150,150,200,56,'POD A','Sensing · Speed · Density');bx(400,150,200,56,'POD B','Sensing · Speed · Density');bx(150,260,450,70,'AI Intelligence Engine','Data fusion · Prediction · Scheduling',OR);bx(150,380,200,56,'Vehicle signals','Red / Amber / Green');bx(400,380,200,56,'Pedestrian signals','Request / Wait / Cross');bx(200,470,350,48,'SAFE CROSSING','');
+HW.forEach((h,i)=>{const a=A*cl((t-76.6-i*.45)/.4,0,1),y=130+i*58;X.globalAlpha=a;X.fillStyle=OR;rr(690,y+4,6,38,3);X.fill();tx(h[0],712,y+22,18,'#fff',800,'left',a);tx(h[1],712,y+40,13,'#a8a8b0',400,'left',a)});
+X.globalAlpha=A;X.fillStyle=OR;rr(690,490,480,44,22);X.fill();tx('Prototype cost ≈ ₹5,650 · solar powered',930,518,17,'#fff',800,'center',A);X.globalAlpha=1}
+function s3(){if(t<89.5)return;const ap=cl((t-89.5)/1,0,1);X.fillStyle=`rgba(6,6,8,${(t>=117?.84:.62)*ap})`;X.fillRect(0,48,W,512);
+const H3=(s,a)=>tx(s,640,100,28,'#fff',800,'center',a);
+let a=win(90,97.2,.5);if(a>0){H3('Pedestrian safety is still a national emergency',a);const p=sm(cl((t-90.5)/3.5,0,1));
+[['37,681'.replace('37,681',Math.round(37681*p).toLocaleString('en-IN')),'pedestrians killed across India in 2025'],[(20.4*p).toFixed(1)+'%','of all road deaths were pedestrians'],['+'+(3.2*p).toFixed(1)+'%','year-on-year rise in pedestrian deaths vs. 2024']].forEach((s,i)=>{const q=a*cl((t-90.3-i*.4)/.5,0,1);card(70+i*385,150,365,230,q);tx(s[0],252+i*385,270,60,OR,800,'center',q);X.font=`600 16px ${F}`;X.fillStyle='#fff';X.globalAlpha=q;X.textAlign='center';wrap(s[1],252+i*385,320,300,24);X.textAlign='left';X.globalAlpha=1});
+tx('On national highways in 2025: 22,218 pedestrian accidents · 11,999 pedestrian deaths',640,430,17,YE,600,'center',a);tx('Source: MoRTH, Road Accidents in India 2025',640,462,12,'#8d8d95',400,'center',a)}
+a=win(97,105.2,.5);if(a>0){H3('What SafeCross delivers',a);BEN.forEach((b,i)=>{const q=a*cl((t-97.1-i*.25)/.4,0,1),x=70+(i%3)*385,y=130+Math.floor(i/3)*195;card(x,y,365,175,q);tx(b[0],x+24,y+56,34,'#fff',600,'left',q);tx(b[1],x+24,y+100,20,'#fff',800,'left',q);X.font=`400 14px ${F}`;X.fillStyle='#b4b4bb';X.globalAlpha=q;wrap(b[2],x+24,y+128,315,21);X.globalAlpha=1});tx('Projected outcomes, to be validated in the Phase 2 pilot.',640,535,12,'#8d8d95',400,'center',a)}
+a=win(105,110.2,.5);if(a>0){H3('Built for Indian roads. Ready for extreme weather.',a);WX.forEach((b,i)=>{const q=a*cl((t-105.1-i*.25)/.4,0,1),x=110+(i%2)*540,y=135+Math.floor(i/2)*185;card(x,y,480,165,q);tx(b[0],x+24,y+62,40,'#fff',600,'left',q);tx(b[1],x+90,y+62,22,'#fff',800,'left',q);X.font=`400 15px ${F}`;X.fillStyle='#b4b4bb';X.globalAlpha=q;wrap(b[2],x+90,y+92,370,22);X.globalAlpha=1})}
+a=win(110,117.2,.5);if(a>0){H3('Deployment plan and roadmap',a);const u=cl((t-110.3)/6,0,1);X.globalAlpha=a;X.fillStyle='#2a2b30';X.fillRect(70,128,1140,3);X.fillStyle=OR;X.fillRect(70,128,1140*u,3);X.beginPath();X.arc(70+1140*u,129.5,7,0,7);X.fill();X.globalAlpha=1;
+PH.forEach((p,i)=>{const q=a*cl((t-110.4-i*.8)/.5,0,1),x=70+i*385;card(x,155,365,215,q,i==2?YE:OR);tx(p[0],x+24,196,14,i==2?YE:OR,800,'left',q);tx(p[1],x+24,240,34,'#fff',800,'left',q);X.font=`400 16px ${F}`;X.fillStyle='#b4b4bb';X.globalAlpha=q;wrap(p[2],x+24,278,315,24);X.globalAlpha=1});
+tx('Challenges we plan for',70,420,16,'#fff',800,'left',a);[['Vandalism','tamper alerts'],['Privacy','encrypted data, limited retention'],['Legal approval','for auto-fines']].forEach((c,i)=>{const q=a*cl((t-113.5-i*.5)/.4,0,1),x=70+i*385;card(x,440,365,70,q,'#4a4b52');tx(c[0],x+22,470,17,'#fff',800,'left',q);tx(c[1],x+22,492,13,'#a8a8b0',400,'left',q)})}
+a=win(117,121,.6);if(a>0){X.font=`800 54px ${F}`;const s1='Every crossing should be ',w1=X.measureText(s1).width,w2=X.measureText('safe.').width,x0=640-(w1+w2)/2;tx(s1,x0,290,54,'#fff',800,'left',a);tx('safe.',x0+w1,290,54,OR,800,'left',a);tx('SafeCross turns the humble zebra crossing into an intelligent guardian.',640,345,21,'#fff',400,'center',a);tx('Intelligent. Predictive. Responsive.',640,392,18,YE,600,'center',a);tx('Anushree Varma · Mittapally Sadvika · B Dev Chander · Divyanshu Shrivastava',640,470,15,'#b4b4bb',600,'center',a);tx('Road Safety Hackathon · Theme 02 · Pedestrian Protection · Smart Sensing · FASTag + ANPR',640,500,13,'#8d8d95',400,'center',a)}}
+function intro(){let a=0;if(t<1.2)a=1-t/1.2;if(t>=19.2&&t<20)a=(t-19.2)/.8;if(t>=20&&t<23.8)a=cl((23.8-t)/1.6,0,1);if(a>0){X.fillStyle=`rgba(0,0,0,${a})`;X.fillRect(0,48,W,512)}
+const q=win(20.3,23.6,.6);if(q>0){X.font=`800 118px ${F}`;const w1=X.measureText('SAFE').width,w2=X.measureText('CROSS').width,x0=640-(w1+w2)/2;tx('SAFE',x0,290,118,'#fff',800,'left',q);tx('CROSS',x0+w1,290,118,OR,800,'left',q);X.globalAlpha=q;X.fillStyle=YE;X.fillRect(440,314,400,3);X.globalAlpha=1;
+tx('AI-powered Smart Crosswalk Pod',640,372,34,'#fff',800,'center',q);tx('Turning ordinary crosswalks into intelligent, self-powered safety zones',640,412,19,'#d0d0d6',400,'center',q);tx('FASTag + ANPR enforcement',640,462,16,GR,800,'center',q);
+X.globalAlpha=q;X.fillStyle=YE;for(let i=0;i<24;i++){X.beginPath();X.moveTo(i*60,560);X.lineTo(i*60+30,560);X.lineTo(i*60+10,536);X.lineTo(i*60-20,536);X.fill()}X.globalAlpha=1}}
+function bar(){X.fillStyle='#0b0b0c';X.fillRect(0,0,W,48);X.fillStyle='rgba(255,90,0,.25)';X.fillRect(0,46,W,3);X.fillStyle=OR;X.fillRect(0,46,W*t/D,3);
+X.font=`800 20px ${F}`;const wS=X.measureText('SAFE').width;tx('SAFE',28,31,20,'#fff',800);tx('CROSS',28+wS,31,20,OR,800);
+[['The problem',0,20],['The solution',20,90],['The impact',90,121]].forEach((s,i)=>{const on=t>=s[1]&&t<s[2];tx(s[0],440+i*200,30,15,on?'#fff':'#6b6c75',on?800:600,'center')});
+const m=Math.floor(t/60),sc2=String(Math.floor(t%60)).padStart(2,'0');tx(`${m}:${sc2} / 2:00`,1252,30,14,'#b4b4bb',600,'right')}
+function chip(x,y,w,h,l,s,a){X.fillStyle=a>.05?`rgba(255,90,0,${.12+.25*a})`:'#121316';rr(x,y,w,h,10);X.fill();X.strokeStyle=a>.05?OR:'#2c2d33';X.lineWidth=1.5;X.stroke();tx(l,x+14,y+22,13,a>.05?'#fff':'#8d8d95',800);tx(s,x+14,y+40,11,a>.05?'#ffd0a8':'#6b6c75',400)}
+function tile(x,y,w,h,l,v,c){X.fillStyle='#121316';rr(x,y,w,h,10);X.fill();X.strokeStyle='#2c2d33';X.lineWidth=1;X.stroke();tx(l,x+14,y+22,11,'#8d8d95',600);tx(v,x+14,y+46,19,c,800)}
+function hud(){X.fillStyle='#0b0b0c';X.fillRect(0,560,W,160);X.fillStyle=OR;X.fillRect(0,560,W,3);
+const c=CAP.find(c=>t>=c[0]&&t<c[1])||CAP[CAP.length-1],a=cl((t-c[0])/.4,0,1);X.globalAlpha=a;tx(c[2],40,598,13,OR,800);tx(c[3],40,638,24,'#fff',800);X.fillStyle='#b4b4bb';X.font=`400 15px ${F}`;X.textAlign='left';wrap(c[4],40,668,480,22);X.globalAlpha=1;
+if(t<20){tile(560,600,210,86,'SAFE GAP FOUND','NONE',RD);tile(785,600,210,86,'FINES ISSUED TODAY','0',RD);tile(1010,600,230,86,'PEDESTRIAN WAIT TIME','Unbounded',RD)}
+else if(t<24.6){}
+else if(t<90){const per=Math.max(win(24.6,49.5,.5),win(70,80,.5)),pre=win(38,52,.5),sch=win(43,56,.5);
+chip(560,584,220,50,'TRAFFIC PERCEPTION','YOLO + OpenCV',per);chip(790,584,220,50,'TRAFFIC PREDICTION','XGBoost + LSTM',pre);chip(1020,584,220,50,'ADAPTIVE SCHEDULING','Python optimiser on ESP32 / Pi',sch);
+let n=0,s=0;V.forEach(v=>{if(v.y!=YM&&((v.d>0&&v.x>120&&v.x<570)||(v.d<0&&v.x>710&&v.x<1160))){n++;s+=Math.abs(v.s)}});const q=t<36?0:t<54.5?(t<44?1:2):0,v0=vs(),sg=v0=='G'?['VEHICLES GO',GR]:v0=='A'?['AMBER',YE]:ps()=='W'?['ALL RED',RD]:['PED GREEN',GR];
+tile(560,646,160,58,'DENSITY (POD A+B)',n+' veh',YE);tile(733,646,160,58,'AVG SPEED',(n?Math.round(s/n*.25):0)+' km/h',YE);tile(906,646,160,58,'REQUEST QUEUE',String(q),q?OR:'#6b6c75');tile(1079,646,161,58,'SIGNAL',sg[0],sg[1])}
+else{[['ROAD SAFETY HACKATHON',560,250],['THEME 02 · PEDESTRIAN PROTECTION',820,250],['SMART SENSING',560,250,1],['FASTAG + ANPR',820,250,1]].forEach((q,i)=>{const y=q[3]?646:590;X.fillStyle='#121316';rr(q[1],y,q[2],46,10);X.fill();X.strokeStyle=i%2?OR:'#2c2d33';X.lineWidth=1.5;X.stroke();tx(q[0],q[1]+q[2]/2,y+28,12,'#d0d0d6',800,'center')})}}
+function draw(){dk=t<78?.5:t<96?lp(.5,.12,(t-78)/18):.12;X.save();if((t>5.7&&t<6.7)||(t>11.9&&t<12.9))X.translate(Math.sin(t*90)*2.5,Math.cos(t*70)*2);scene();X.restore();toasts();dec();arch();s3();intro();bar();hud()}
+/* audio: generated live with WebAudio */
+let AC=null,on=false,M,NB,la=0,sq=-1;const Lr={},mf=n=>440*Math.pow(2,(n-69)/12);
+function ainit(){AC=new(window.AudioContext||window.webkitAudioContext)();M=AC.createGain();M.gain.value=.8;const c=AC.createDynamicsCompressor();M.connect(c);c.connect(AC.destination);
+NB=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+const ns=(ty,f)=>{const s=AC.createBufferSource();s.buffer=NB;s.loop=true;const b=AC.createBiquadFilter();b.type=ty;b.frequency.value=f;const g=AC.createGain();g.gain.value=0;s.connect(b);b.connect(g);g.connect(M);s.start();return g},bus=()=>{const g=AC.createGain();g.gain.value=0;g.connect(M);return g};
+Lr.rain=ns('highpass',2500);Lr.rum=ns('lowpass',220);Lr.dr=bus();const lf=AC.createBiquadFilter();lf.type='lowpass';lf.frequency.value=260;lf.connect(Lr.dr);[55,55.4,82.5].forEach(f=>{const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=f;o.connect(lf);o.start()});
+['bass','arp','drum','pad'].forEach(k=>Lr[k]=bus())}
+function nt(f,ty,d,v,bs,at=.01,fl=0,dl=0){const n=AC.currentTime+dl,o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=f;if(fl){const b=AC.createBiquadFilter();b.type='lowpass';b.frequency.value=fl;o.connect(b);b.connect(g)}else o.connect(g);g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+at);g.gain.exponentialRampToValueAtTime(.0001,n+d);g.connect(bs||M);o.start(n);o.stop(n+d+.05)}
+function nz(ty,f,q,d,v,sw,bs){const n=AC.currentTime,s=AC.createBufferSource(),b=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;b.type=ty;b.frequency.setValueAtTime(f,n);if(sw)b.frequency.exponentialRampToValueAtTime(sw,n+d);b.Q.value=q;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.0001,n+d);s.connect(b);b.connect(g);g.connect(bs||M);s.start(n,Math.random()*.9);s.stop(n+d+.05)}
+function kick(){const n=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(140,n);o.frequency.exponentialRampToValueAtTime(42,n+.12);g.gain.setValueAtTime(.9,n);g.gain.exponentialRampToValueAtTime(.001,n+.3);o.connect(g);g.connect(Lr.drum);o.start(n);o.stop(n+.35)}
+function step(i,s3){const bar=Math.floor(i/16)%4,s=i%16,root=(s3?[36,31,33,29]:[33,29,36,31])[bar],iv=(s3?'MMmM':'mMMM')[bar]=='m'?[0,3,7]:[0,4,7];
+if([0,3,6,8,11,14].includes(s))nt(mf(root+12),'sawtooth',.28,.3,Lr.bass,.005,520);if(s%4==0)kick();if(s%2==1)nz('highpass',7000,.7,.04,.1,0,Lr.drum);if(s3&&(s==4||s==12))nz('bandpass',1800,1,.16,.3,0,Lr.drum);
+if(s%2==0){const k=[0,1,2,1][(s/2)%4];nt(mf(root+36+iv[k]),'square',.2,.07,Lr.arp,.004,2400)}if(s==0)iv.forEach(x=>nt(mf(root+24+x),'sawtooth',2.3,.05,Lr.pad,.5,900))}
+const LV={rain:[[0,.05],[19,.05],[19.8,0]],rum:[[0,.14],[19,.16],[20,.06],[119,.06],[120,0]],dr:[[0,0],[2,.05],[19,.09],[19.8,0]],bass:[[23,0],[24.5,.9],[76,.9],[78,.5],[90,.5],[91,.9],[117,.9],[120,0]],arp:[[25,0],[27,.8],[119,.8],[120,0]],drum:[[29,0],[31,.8],[75,.8],[76,0],[90.5,0],[91.5,.8],[119,.8],[120,0]],pad:[[23,0],[26,.8],[119,.8],[120,0]]};
+const EV=[],E=(a,f)=>EV.push([a,f]),horn=v=>()=>{nt(392,'sawtooth',.5,v,M,.01,1200);nt(494,'sawtooth',.5,v,M,.01,1200)},bp=(f,d=.08,v=.18,ty='square')=>()=>nt(f,ty,d,v,M,.003),chm=(a,v=.2)=>()=>a.forEach((n,i)=>nt(mf(n),'sine',1,v,M,.005,0,i*.09)),pop=()=>nt(700,'sine',.22,.14,M,.004),wh=()=>nz('bandpass',400,.8,.9,.35,1800),scr=()=>nz('bandpass',2600,3,.45,.22,900);
+for(let i=0;i<19;i++){const v=.25+.3*i/19;E(i,()=>nt(48,'sine',.35,v,M,.01));E(i+.26,()=>nt(52,'sine',.3,v*.7,M,.01))}
+[3.2,8.9,14.6,17.2].forEach(a=>E(a,horn(.05)));E(5.5,scr);E(5.8,horn(.2));E(5.9,wh);E(11.7,scr);E(11.9,horn(.2));E(11.95,wh);
+E(19.3,()=>nz('highpass',500,1,.7,.2,6000));E(20,()=>{nt(55,'sine',1.8,.9,M,.005);nz('lowpass',400,1,1.2,.5,50)});E(21,chm([69,76,81,88],.18));
+E(35.95,bp(880,.1,.2));E(36.12,bp(1320,.12,.2));E(37.6,()=>nt(180,'square',.12,.18));E(38.8,()=>nt(180,'square',.12,.18));E(44,bp(880,.1,.2));E(44.12,bp(1320,.12,.2));
+for(let a=49.5;a<52;a+=.5)E(a,bp(1000,.07));E(51.4,()=>nz('highpass',4000,.7,1.2,.15));E(52,()=>nt(300,'square',.5,.2,M,.01,800));
+E(53,()=>{nz('highpass',3000,1,.06,.5);nt(1800,'sine',.15,.12,M,.002,0,.05)});E(53.3,()=>nz('bandpass',1200,1,.6,.25,200));E(55,()=>nt(150,'sawtooth',.3,.15,M,.01,500));E(57.5,chm([76,83],.18));
+for(let a=54,k=0;a<64.5;a+=.5,k++)E(a,bp(k%2?1000:1400,.04,.1));for(let a=64.5;a<66.5;a+=.25)E(a,bp(1800,.04,.12));
+E(66.5,()=>nz('bandpass',600,4,3,.12,2400));E(69,chm([72,76,79,84],.2));E(76,()=>nz('bandpass',500,1,.9,.3,3000));for(let i=0;i<6;i++)E(76.6+i*.45,pop);
+E(90,chm([60,67,72,79],.2));[90.3,90.7,91.1].forEach(a=>E(a,pop));for(let a=90.5;a<94;a+=.15)E(a,()=>nt(2000,'square',.02,.03));
+for(let i=0;i<6;i++)E(97.1+i*.25,pop);for(let i=0;i<4;i++)E(105.1+i*.25,pop);for(let i=0;i<3;i++)E(110.4+i*.8,chm([72,79],.14));for(let i=0;i<3;i++)E(113.5+i*.5,pop);
+E(117,()=>{[48,55,60,64,67,72].forEach(n=>nt(mf(n),'sawtooth',3,.09,M,.05,1800));nt(mf(84),'sine',2.5,.12,M,.01)});E(118.4,chm([88,91],.14));
+function aud(tn){if(!AC||!on){la=tn;return}const d=tn-la,w=play&&d>0&&d<.3;if(play&&AC.state=='suspended')AC.resume();if(!play&&AC.state=='running')AC.suspend();
+const T=AC.currentTime;Object.keys(LV).forEach(k=>Lr[k].gain.setTargetAtTime(kf(LV[k],tn),T,.15));
+if(w){EV.forEach(e=>{if(e[0]>la&&e[0]<=tn)e[1]()});if(tn>=23&&tn<120){const s3=tn>=90,sd=s3?.134:.1389,lo=s3?tn-90:tn-23,i=Math.floor(lo/sd)+(s3?1000:0);if(i!=sq){if(Math.abs(i-sq)<3)step(Math.floor(lo/sd),s3);sq=i}}}else sq=-1;la=tn}
+const sb=$('snd');function son(){if(!AC)ainit();on=true;AC.resume();sb.textContent='Sound: on'}
+sb.onclick=()=>{if(on){on=false;AC.suspend();sb.textContent='Sound: off'}else son()};
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,e=>{if(!AC&&!(e.target&&e.target.id=='snd'))son()}));
+/* pro audio v2: reverb, delay, sidechain, soft timbres */
+let RV,DL;
+function ir(d){const n=Math.floor(AC.sampleRate*d),b=AC.createBuffer(2,n,AC.sampleRate);for(let c=0;c<2;c++){const a=b.getChannelData(c);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.6)}return b}
+function ainit(){AC=new(window.AudioContext||window.webkitAudioContext)();const lpm=AC.createBiquadFilter(),cp=AC.createDynamicsCompressor();lpm.type='lowpass';lpm.frequency.value=12000;cp.threshold.value=-18;cp.ratio.value=4;cp.knee.value=20;cp.attack.value=.005;cp.release.value=.2;
+M=AC.createGain();M.gain.value=.85;M.connect(lpm);lpm.connect(cp);cp.connect(AC.destination);
+NB=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const nd=NB.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+RV=AC.createGain();const cv=AC.createConvolver(),rw=AC.createGain();cv.buffer=ir(2.8);rw.gain.value=.55;RV.connect(cv);cv.connect(rw);rw.connect(M);
+DL=AC.createGain();const dy=AC.createDelay(1),fb=AC.createGain(),df=AC.createBiquadFilter(),dw=AC.createGain();dy.delayTime.value=.33;fb.gain.value=.38;df.type='lowpass';df.frequency.value=2600;dw.gain.value=.4;DL.connect(dy);dy.connect(df);df.connect(fb);fb.connect(dy);df.connect(dw);dw.connect(M);
+const sd2=(g,v,to)=>{const s=AC.createGain();s.gain.value=v;g.connect(s);s.connect(to)},mkb=(dest,rv,dl)=>{const g=AC.createGain();g.gain.value=0;g.connect(dest);if(rv)sd2(g,rv,RV);if(dl)sd2(g,dl,DL);return g},
+ns=(ty,f)=>{const s=AC.createBufferSource();s.buffer=NB;s.loop=true;const b=AC.createBiquadFilter();b.type=ty;b.frequency.value=f;const g=AC.createGain();g.gain.value=0;s.connect(b);b.connect(g);g.connect(M);s.start();return g};
+Lr.rain=ns('highpass',2500);Lr.rum=ns('lowpass',220);Lr.dk=AC.createGain();Lr.dk.connect(M);Lr.dr=mkb(M,.5,0);
+const lf=AC.createBiquadFilter(),lo=AC.createOscillator(),lg=AC.createGain();lf.type='lowpass';lf.frequency.value=260;lf.connect(Lr.dr);lo.frequency.value=.12;lg.gain.value=90;lo.connect(lg);lg.connect(lf.frequency);lo.start();
+[[55,'sawtooth'],[55.35,'sawtooth'],[110.4,'triangle'],[27.5,'sine']].forEach(([f,ty])=>{const o=AC.createOscillator();o.type=ty;o.frequency.value=f;o.connect(lf);o.start()});
+Lr.bass=mkb(Lr.dk,0,0);Lr.arp=mkb(Lr.dk,.3,.45);Lr.pad=mkb(Lr.dk,.7,0);Lr.drum=mkb(M,.15,0)}
+LV.dr=[[0,0],[2,.14],[19,.24],[19.8,0]];
+function nt(f,ty,d,v,bs,at=.01,fl=0,dl=0){const n=AC.currentTime+dl,g=AC.createGain(),sw=ty=='sawtooth',tp=ty=='square'?'triangle':ty;let dst=g;if(fl||sw){const b=AC.createBiquadFilter();b.type='lowpass';b.frequency.value=fl||2200;b.connect(g);dst=b}
+(sw?[-7,7]:[0]).forEach(c=>{const o=AC.createOscillator();o.type=tp;o.frequency.value=f;o.detune.value=c;o.connect(dst);o.start(n);o.stop(n+d+.05)});
+g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(sw?v*.6:v,n+at);g.gain.exponentialRampToValueAtTime(.0001,n+d);g.connect(bs||M);if(!bs)sd2b(g,.3)}
+function sd2b(g,v){const s=AC.createGain();s.gain.value=v;g.connect(s);s.connect(RV)}
+function nz(ty,f,q,d,v,sw,bs){const n=AC.currentTime,s=AC.createBufferSource(),b=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;b.type=ty;b.frequency.setValueAtTime(f,n);if(sw)b.frequency.exponentialRampToValueAtTime(sw,n+d);b.Q.value=q;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.0001,n+d);s.connect(b);b.connect(g);g.connect(bs||M);if(!bs)sd2b(g,.25);s.start(n,Math.random()*.9);s.stop(n+d+.05)}
+function kick(){const n=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(130,n);o.frequency.exponentialRampToValueAtTime(44,n+.14);g.gain.setValueAtTime(.95,n);g.gain.exponentialRampToValueAtTime(.001,n+.34);o.connect(g);g.connect(Lr.drum);o.start(n);o.stop(n+.4);nz('lowpass',3000,1,.015,.25,0,Lr.drum);
+if(kf(LV.drum,la)>.3){Lr.dk.gain.cancelScheduledValues(n);Lr.dk.gain.setValueAtTime(.5,n);Lr.dk.gain.linearRampToValueAtTime(1,n+.2)}}
+function step(i,s3){const bar=Math.floor(i/16)%4,s=i%16,root=(s3?[36,31,33,29]:[33,29,36,31])[bar],iv=(s3?'MMmM':'mMMM')[bar]=='m'?[0,3,7]:[0,4,7];
+if([0,3,6,8,11,14].includes(s)){nt(mf(root+12),'sawtooth',.3,.3,Lr.bass,.008,420);nt(mf(root),'sine',.34,.34,Lr.bass,.005)}
+if(s%4==0)kick();if(s%2==1)nz('bandpass',9000,1.5,.04,.07,0,Lr.drum);if(s==6||s==14)nz('bandpass',8000,1,.14,.07,0,Lr.drum);if(s3&&(s==4||s==12))nz('bandpass',1500,.8,.22,.28,0,Lr.drum);
+if(s%2==0){const k=[0,1,2,1][(s/2)%4];nt(mf(root+36+iv[k]),'triangle',.38,.11,Lr.arp,.004,3200)}if(s==8)nt(mf(root+48+iv[2]),'sine',1.2,.07,Lr.arp,.004);
+if(s==0)iv.forEach(x=>{nt(mf(root+24+x),'sawtooth',3.4,.06,Lr.pad,.9,900);nt(mf(root+36+x),'sine',3.2,.03,Lr.pad,1.1)})}
+EV.length=0;
+const ui=(f,v=.13)=>()=>{nt(f,'sine',.4,v,M,.004);nt(f*2,'sine',.22,v*.35,M,.004)},bl=(a,v=.15)=>()=>a.forEach((n,i)=>{nt(mf(n),'sine',1.8,v,M,.004,0,i*.11);nt(mf(n+12),'sine',1,v*.3,M,.004,0,i*.11)}),sw2=(a,b,d,v)=>()=>nz('bandpass',a,1.2,d,v,b),hit=()=>{nt(48,'sine',2.4,.95,M,.003);nz('lowpass',300,1,1.6,.6,40);nz('highpass',2000,1,1.2,.15)},pen=[76,79,83,86,88,91],tk=f=>()=>nt(f,'triangle',.05,.1,M,.002),hn=v=>()=>{nt(392,'sawtooth',.55,v,M,.02,1000);nt(494,'sawtooth',.55,v,M,.02,1000)},scr2=()=>nz('bandpass',3000,6,.5,.12,1500),dud=()=>nt(140,'sine',.14,.14,M,.004);
+for(let i=0;i<19;i++){const v=.3+.3*i/19;E(i,()=>nt(46,'sine',.4,v,M,.01));E(i+.26,()=>nt(50,'sine',.32,v*.7,M,.01))}
+[2,6,10,14].forEach((a,j)=>E(a,()=>[[45,52,57],[41,48,55],[43,50,55],[44,51,56]][j].forEach(n=>nt(mf(n),'sawtooth',5,.07,Lr.dr,1.5,500))));
+[3.2,8.9,14.6,17.2].forEach(a=>E(a,hn(.04)));E(5.5,scr2);E(5.8,hn(.16));E(5.9,wh);E(11.7,scr2);E(11.9,hn(.16));E(11.95,wh);
+E(18.2,sw2(300,6000,1.8,.25));E(20,hit);E(21,bl([69,76,81,88],.15));
+E(35.95,ui(880));E(36.12,ui(1320));E(37.6,dud);E(38.8,dud);E(44,ui(880));E(44.12,ui(1320));
+for(let a=49.5;a<52;a+=.5)E(a,ui(1200,.09));E(51.4,()=>nz('highpass',4000,.7,1.2,.12));E(52,()=>nt(220,'triangle',.8,.2,M,.01,600));
+E(53,()=>nz('highpass',4500,1,.03,.45));E(53.07,()=>nz('highpass',3500,1,.04,.4));E(53.3,sw2(1400,200,.7,.22));E(55,ui(196,.16));E(55.15,ui(147,.16));E(57.5,bl([83,88],.14));
+for(let a=54,k=0;a<64.5;a+=.5,k++)E(a,tk(k%2?1100:1500));for(let a=64.5;a<66.5;a+=.25)E(a,tk(1900));
+E(66.5,sw2(400,3000,3,.1));E(69,bl([72,76,79,84],.16));E(76,sw2(300,3500,1,.25));for(let i=0;i<6;i++)E(76.6+i*.45,ui(mf(pen[i]),.12));
+E(89.2,sw2(300,5000,.9,.2));E(90,bl([60,67,72,79],.17));[90.3,90.7,91.1].forEach((a,i)=>E(a,ui(mf(pen[i]),.12)));for(let a=90.5;a<94;a+=.15)E(a,()=>nt(3200,'sine',.03,.025,M,.002));
+for(let i=0;i<6;i++)E(97.1+i*.25,ui(mf(pen[i]),.1));for(let i=0;i<4;i++)E(105.1+i*.25,ui(mf(pen[i]),.1));for(let i=0;i<3;i++)E(110.4+i*.8,bl([72,79],.13));for(let i=0;i<3;i++)E(113.5+i*.5,ui(mf(pen[i+2]),.1));
+E(115.5,sw2(300,5000,1.5,.3));E(117,()=>{[48,55,60,64,67,72].forEach(n=>nt(mf(n),'sawtooth',4,.12,M,.06,1800));nt(48,'sine',2.4,.6,M,.003)});E(117.2,bl([84,88,91],.15));
+/* event sounds only: no background music or ambience */
+Object.keys(LV).forEach(k=>LV[k]=[[0,0]]);step=function(){};
+{const keep=[5.5,5.8,5.9,11.7,11.9,11.95],drop=[18.2,20,53,53.07,89.2,115.5,117];for(let i=EV.length-1;i>=0;i--){const a=EV[i][0];if((a<19.5&&!keep.includes(a))||drop.includes(a))EV.splice(i,1)}}
+const shut=()=>{nz('bandpass',2800,2,.025,.8);nt(180,'sine',.06,.5,M,.001);nz('highpass',6000,1,.015,.4)};
+E(52.9,()=>{nt(2400,'sine',.08,.1,M,.004)});E(53,shut);E(53.09,()=>{nz('bandpass',2200,2,.03,.6);nt(140,'sine',.06,.35,M,.001)});
+/* extra event sounds tied to on-screen action */
+const eng=()=>{const n=AC.currentTime,o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o.frequency.setValueAtTime(60,n);o.frequency.exponentialRampToValueAtTime(170,n+1.6);f.type='lowpass';f.frequency.value=450;g.gain.setValueAtTime(.0001,n);g.gain.linearRampToValueAtTime(.1,n+.4);g.gain.exponentialRampToValueAtTime(.0001,n+1.8);o.connect(f);f.connect(g);g.connect(M);o.start(n);o.stop(n+1.9)},clk=()=>nz('bandpass',1800,2,.02,.3),hiss=v=>()=>nz('highpass',5000,.7,.5,v);
+V.forEach(v=>{if(v.k.length==2&&!v.vio){const a=v.k[0],b=v.k[1],tc=a[0]+(640-a[1])/(b[1]-a[1])*(b[0]-a[0]);if(tc>0&&tc<76&&!(tc>20&&tc<24.6)&&Math.abs(tc-6.1)>.3&&Math.abs(tc-12.26)>.3){const hi=v.ty=='bike'?1.5:v.ty=='auto'?1.1:1;E(tc,()=>nz('bandpass',350*hi,.9,.8,.09,1500*hi))}}});
+[[13.2,.1,650,780],[14.1,.08,392,494],[14.4,.08,392,494],[15.6,.1,650,780],[16.3,.08,440,554],[16.5,.08,440,554],[17.4,.1,650,780],[18.3,.08,392,494]].forEach(([a,v,f1,f2])=>E(a,()=>{nt(f1,'sawtooth',.3,v,M,.01,1000);nt(f2,'sawtooth',.3,v,M,.01,1000)}));
+E(17.6,ui(247,.1));E(17.8,ui(185,.1));E(20.3,sw2(200,2500,.8,.1));
+E(23,sw2(250,900,1.4,.12));E(24.5,bl([76,83],.12));
+[...g(25.3,8,3),71.5,74.5].forEach(a=>E(a,()=>{nt(1800,'sine',.7,.06,M,.004);nt(900,'sine',.9,.04,M,.004)}));
+for(let a=26.2;a<34;a+=.9){E(a,()=>nt(2600,'sine',.04,.04,M,.002));E(a+.12,()=>nt(3200,'sine',.04,.04,M,.002))}
+[35.95,37.6,38.8,44].forEach(a=>E(a,clk));
+for(let i=0;i<50;i++)E(44.5+i*.1,()=>nt(mf(pen[(i*5)%6]),'sine',.1,.03,M,.003));E(50,bl([79,86],.12));
+[51.8,52.4].forEach(a=>E(a,()=>nz('bandpass',3800,8,.3,.05,2800)));[52.8,53.1,53.7,54,54.6,54.9].forEach(a=>E(a,hiss(.07)));
+for(let i=0;i<5;i++)E(53.4+i*.1,ui(1600+i*150,.05));E(57.4,()=>nt(1200,'sine',.25,.16,M,.004));
+E(54,bl([79,84],.14));for(let a=54.6;a<66;a+=.55)E(a,()=>nz('lowpass',900,1,.05,.07));
+for(let i=0;i<15;i++)E(66.5+i*.2,ui(800+i*55,.05));
+E(70.2,ui(1400,.1));[70.3,70.4,71.1,71.2,71.9,72].forEach(a=>E(a,eng));E(94.2,bl([84,91],.12));
+/* realistic vehicle pass-bys replace noise whooshes; scratchy click sounds removed */
+for(let i=EV.length-1;i>=0;i--){const e=EV[i],a=e[0],s=String(e[1]);if(e[1]===clk||s.includes('350*hi')||s.includes("'lowpass',900,1,.05,.07")||s.includes('3800,8')||s.includes('5000,.7,.5')||s.includes('4000,.7,1.2')||a===5.9||a===11.95||a===53.3)EV.splice(i,1)}
+function pass(dir,hi=1,v=.1){const n=AC.currentTime,du=2.6,f=82*hi,o=AC.createOscillator(),o2=AC.createOscillator(),lf=AC.createBiquadFilter(),g=AC.createGain(),ns=AC.createBufferSource(),nf=AC.createBiquadFilter(),ng=AC.createGain(),pn=AC.createStereoPanner();
+o.type='sawtooth';o2.type='triangle';o.frequency.setValueAtTime(f*1.1,n);o.frequency.exponentialRampToValueAtTime(f*.9,n+du);o2.frequency.setValueAtTime(f*2.2,n);o2.frequency.exponentialRampToValueAtTime(f*1.8,n+du);
+lf.type='lowpass';lf.frequency.value=520;o.connect(lf);o2.connect(lf);lf.connect(g);ns.buffer=NB;ns.loop=true;nf.type='lowpass';nf.frequency.value=900;ns.connect(nf);nf.connect(ng);
+[g,ng].forEach(x=>{x.gain.setValueAtTime(.0001,n);x.gain.linearRampToValueAtTime(x===g?v:v*.7,n+du*.5);x.gain.linearRampToValueAtTime(.0001,n+du)});
+pn.pan.setValueAtTime(-dir*.85,n);pn.pan.linearRampToValueAtTime(dir*.85,n+du);g.connect(pn);ng.connect(pn);pn.connect(M);o.start(n);o2.start(n);ns.start(n);[o,o2,ns].forEach(x=>x.stop(n+du+.1))}
+V.forEach(v=>{if(v.k.length==2){const a=v.k[0],b=v.k[1],tc=a[0]+(640-a[1])/(b[1]-a[1])*(b[0]-a[0]);if(tc>.3&&tc<76&&!(tc>19.2&&tc<25.5)){const hi=v.ty=='bike'?1.6:v.ty=='auto'?1.25:1;E(Math.max(.05,tc-1.3),()=>pass(v.d,hi,v.vio?.13:.1))}}});
+/* controls */
+const lbl=()=>pp.textContent=t>=D?'Replay':play?'Pause':'Play';
+pp.onclick=()=>{if(t>=D)t=0;play=!play;if(t<D&&play===false&&false)play=true;lbl()};
+$('rs').onclick=()=>{t=0;play=true};sc.oninput=()=>{t=sc.value/10};
+document.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{t=+b.dataset.j;play=true});
+$('fs').onclick=()=>{try{const s=document.querySelector('.stage');document.fullscreenElement?document.exitFullscreen():s.requestFullscreen()}catch(e){}};
+window.onkeydown=e=>{if(e.code=='Space'){e.preventDefault();pp.click()}};
+function fr(n){if(!lt)lt=n;const dt=Math.min(.1,(n-lt)/1e3);lt=n;if(play){t+=dt*sp;if(t>=D){t=D;play=false}}draw();aud(t);sc.value=t*10;tl.textContent=`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')} / 2:00`;lbl();requestAnimationFrame(fr)}
+requestAnimationFrame(fr);
+</script></body></html>
