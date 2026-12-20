@@ -419,6 +419,8 @@ The SafeCross project presentation outlines the problem statement, proposed solu
 **Project Repository:**  
 https://github.com/anushreevarma8-cmyk/SafeCross
 
+**Project Presentation:** [View SafeCross Pitch Deck](./PDF_RoadSafetyHack.pdf)
+
 ## 8. Team
 
 SafeCross is a collaborative interdisciplinary project combining embedded systems, computer vision, machine learning, traffic management and sustainable infrastructure design.
